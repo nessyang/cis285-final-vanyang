@@ -1,0 +1,137 @@
+@startuml
+hide empty methods
+
+enum SplitMode {
+  EVENLY
+  BY_SHARES
+  BY_PERCENTAGE
+  BY_AMOUNT
+}
+
+enum RecurrenceRule {
+  NONE
+  DAILY
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+enum ActivityType {
+  UPDATE_GROUP
+  CREATE_EXPENSE
+  UPDATE_EXPENSE
+  DELETE_EXPENSE
+  SCHEDULE_GROUP_DELETION
+  RESTORE_GROUP
+}
+
+class Group {
+  id : String <<PK>>
+  name : String
+  information : String?
+  currency : String
+  currencyCode : String?
+  participants : Participant[]
+  expenses : Expense[]
+  activities : Activity[]
+  createdAt : DateTime
+  deleteAt : DateTime?
+}
+
+class Participant {
+  id : String <<PK>>
+  name : String
+  group : Group
+  groupId : String
+  expensesPaidBy : Expense[]
+  expensesPaidFor : ExpensePaidFor[]
+}
+
+class Expense {
+  id : String <<PK>>
+  group : Group
+  expenseDate : DateTime
+  title : String
+  category : Category?
+  categoryId : Int
+  amount : Int
+  originalAmount : Int?
+  originalCurrency : String?
+  conversionRate : Decimal?
+  paidBy : Participant
+  paidById : String
+  paidFor : ExpensePaidFor[]
+  groupId : String
+  isReimbursement : Boolean
+  splitMode : SplitMode
+  createdAt : DateTime
+  documents : ExpenseDocument[]
+  notes : String?
+  recurrenceRule : RecurrenceRule?
+  recurringExpenseLink : RecurringExpenseLink?
+  recurringExpenseLinkId : String?
+}
+
+class ExpensePaidFor {
+  expense : Expense
+  participant : Participant
+  expenseId : String <<PK>>
+  participantId : String <<PK>>
+  shares : Int
+}
+
+class Category {
+  id : Int <<PK>>
+  grouping : String
+  name : String
+  Expense : Expense[]
+}
+
+class ExpenseDocument {
+  id : String <<PK>>
+  url : String
+  width : Int
+  height : Int
+  Expense : Expense?
+  expenseId : String?
+}
+
+class RecurringExpenseLink {
+  id : String <<PK>>
+  groupId : String
+  currentFrameExpense : Expense
+  currentFrameExpenseId : String
+  nextExpenseCreatedAt : DateTime?
+  nextExpenseDate : DateTime
+  anchorDay : Int?
+}
+
+class Activity {
+  id : String <<PK>>
+  group : Group
+  groupId : String
+  time : DateTime
+  activityType : ActivityType
+  participantId : String?
+  expenseId : String?
+  data : String?
+}
+ ' One line per relationship, with a multiplicity on each end
+Group "1" -- "0..*" Participant : participants
+Group "1" -- "0..*" Expense : expenses
+Group "1" -- "0..*" Activity : activities
+
+Participant "1" -- "0..*" Expense : paidBy
+Participant "1" -- "0..*" ExpensePaidFor : expensesPaidFor
+Expense "1" -- "0..*" ExpensePaidFor : paidFor
+
+Category "0..1" -- "0..*" Expense : category
+Expense "0..1" -- "0..*" ExpenseDocument : documents
+Expense "1" -- "0..1" RecurringExpenseLink : currentFrameExpense
+
+
+Expense ..> SplitMode : splitMode
+Expense ..> RecurrenceRule : recurrenceRule
+Activity ..> ActivityType : activityType
+
+@enduml
