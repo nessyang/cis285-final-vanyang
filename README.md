@@ -1,3 +1,29 @@
+# CIS 285 Final Project
+
+**Student:** Vanessa Clark (vanyang)
+**Feature:** F1 – Close a group
+
+A "Close group" / "Reopen group" button for each group. While a group is closed, the server rejects creating, editing or deleting expenses (FORBIDDEN), the "Create expense" button is hidden, and every group page shows a "Closed" banner.
+
+### How to try it
+1. Create a Codespace on `main` and wait for setup to finish (5–10 minutes). The app starts by itself.
+2. In the **Ports** tab, open port **3000**. If you get HTTP 401, right-click the port → Port Visibility → Public.
+3. Go to **`/groups/final-demo`** (it redirects to `/groups/final-demo/expenses`). The demo group is already **closed**, so the "Closed" banner shows and the + (create expense) button is hidden.
+4. Try changing an expense: open **Dinner**, edit the title and click **Save**, or click **Delete**. The server rejects it with "This group is closed. Reopen it to change expenses."
+5. Go to `/groups/final-demo/expenses/create` directly and submit a new expense. It's rejected the same way.
+6. Click **Reopen group**. The banner disappears, the + button returns, and adding, editing and deleting expenses work again. Click **Close group** to close it again.
+7. Run the tests: `npm test` (includes `src/lib/group-closed.test.ts`) and `npm run check-types`.
+
+### Links
+- Feature plan: [docs/final/feature-plan.md](docs/final/feature-plan.md)
+- Pull request: [#1 F1: Close a group](https://github.com/nessyang/cis285-final-vanyang/pull/1)
+- Diagrams: [architecture](design/final/architecture.puml), [data model](design/final/data-model.puml), [sequence](design/final/sequence.puml)
+- AI log: [AI_LOG.md](AI_LOG.md)
+
+### Credit
+This project is built on **[Spliit](https://github.com/spliit-app/spliit)**, an open-source expense-sharing app by Sebastien Castiel and contributors, used under the MIT License (see [LICENSE](LICENSE)).
+
+---
 # CIS 285 Final Project Starter (Spliit)
 
 This repository is the **starter template** for the CIS 285 Software Engineering Tools final project at the University of Michigan–Dearborn. It contains [Spliit](https://github.com/spliit-app/spliit) (MIT License, by Sebastien Castiel and contributors), copied from upstream commit [`f293974`](https://github.com/spliit-app/spliit/commit/f293974bb3f0da063c1ced76a4abeb48eddee1e3) (Nov 12, 2026), plus a dev container set up for GitHub Codespaces.
