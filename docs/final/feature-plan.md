@@ -43,6 +43,9 @@ Spliit is a layered Next.js application. The browser loads pages and layouts fro
 | `messages/en-US.json` | English UI text | Add text for the button, banner and error |
 | `package.json` | npm scripts | Add the `seed:demo` script |
 | `scripts/seed-demo.ts` *(new)* | — | Creates the demo group `final-demo` |
+| `src/app/groups/[groupId]/expenses/create-expense-form.tsx` | Wraps ExpenseForm for new expenses and calls `groups.expenses.create` | Show the server's "group is closed" error as a toast *(added after AI review)* |
+| `src/app/groups/[groupId]/expenses/edit-expense-form.tsx` | Wraps ExpenseForm for editing and deleting, and calls `update` / `delete` | Show save/delete server errors as a toast *(added after AI review)* |
+| `src/app/groups/[groupId]/expenses/expense-form.tsx` | The shared expense form (React Hook Form + zod) | `originalCurrency` falls back to `''` instead of `null`, fixing a React "value should not be null" warning *(added after AI review)* |
 
 ## 3. Requirements
 
@@ -107,12 +110,23 @@ Unit tests in `src/lib/group-closed.test.ts`:
 Manual tests in the browser cover FR-01 to FR-04 (close, attempt to add, edit and delete, then reopen).
 
 ## 5. AI review
-*(Fill in after asking a second AI to review this plan: which AI, what it suggested, and what you changed.)*
+
+The plan was drafted with Claude and reviewed by a different AI, GitHub Copilot Chat (Ask mode), which compared it with the actual code.
+
+**What the review found and what I did:**
+- **Missing files:** the change table left out `create-expense-form.tsx`, `edit-expense-form.tsx` and `expense-form.tsx`, which the implementation also changed. → Added them to section 2.
+- **FR-01 test coverage:** FR-01 says the banner shows on every group page, but I had only tested the Expenses page. → Also checked the Balances and Stats pages manually (see Test results).
+- **FR-05 test depth:** the unit tests check `setGroupClosedSchema` and `assertGroupOpen(null)` directly, not the full `setClosed` tRPC procedure. → Kept as is; noted as a known limitation.
+- **Design – race conditions:** the expense procedures read the group, check `isClosed` and then write in separate steps, so a close that happens at the same moment could slip between them. `setGroupClosed` has the same gap between `getGroup()` and `update()`. → Accepted as a known limitation for this project. A fix would run the check and the write in one Prisma transaction.
+- **Design – where the guard lives:** the rule is enforced in the tRPC procedures, not in the `createExpense` / `updateExpense` / `deleteExpense` functions in `api.ts`, so a future server-side caller could bypass it. → Noted as a future improvement. All current callers go through the guarded procedures.
+
+**Conclusion:** No requirement was untestable, and the normal (sequential) behavior matches the plan.
+
 ## 6. Test results
 
 | Requirement | How it was tested | Result |
 |---|---|---|
-| FR-01 Close a group | Manual: on /groups/final-demo, clicked **Close group** and confirmed → "Closed" banner and **Reopen group** button appeared; the + (create expense) button was hidden. | Pass |
+| FR-01 Close a group | Manual: on /groups/final-demo, clicked **Close group** and confirmed → "Closed" banner and **Reopen group** button appeared on the Expenses, Balances and Stats pages; the + (create expense) button was hidden. | Pass |
 | FR-02 Reject new expenses | Unit: `assertGroupOpen` throws FORBIDDEN for a closed group. Manual: on the closed group, opened `/expenses/create` directly and submitted → toast "Could not save the expense – This group is closed. Reopen it to change expenses."; the list still had 3 expenses. | Pass |
 | FR-03 Reject edits and deletes | Manual: on the closed group, changed "Dinner" to "Dinner 2" and clicked Save → error toast, title unchanged; clicked Delete → error toast, expense still listed. | Pass |
 | FR-04 Reopen a group | Unit: `assertGroupOpen` passes for an open group. Manual: clicked **Reopen group** → banner disappeared, + button returned, and saving "Dinner 2" succeeded. | Pass |
