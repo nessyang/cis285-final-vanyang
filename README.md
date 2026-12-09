@@ -8,6 +8,7 @@ A "Close group" / "Reopen group" button for each group. While a group is closed,
 ### How to try it
 1. Create a Codespace on `main` and wait for setup to finish (5–10 minutes). The app starts by itself.
 2. In the **Ports** tab, open port **3000**. If you get HTTP 401, right-click the port → Port Visibility → Public.
+   If you get HTTP 502 (the app isn't running), run `npm run dev` in a terminal and wait for "Ready".
 3. Go to **`/groups/final-demo`** (it redirects to `/groups/final-demo/expenses`). The demo group is already **closed**, so the "Closed" banner shows and the + (create expense) button is hidden.
 4. Try changing an expense: open **Dinner**, edit the title and click **Save**, or click **Delete**. The server rejects it with "This group is closed. Reopen it to change expenses."
 5. Go to `/groups/final-demo/expenses/create` directly and submit a new expense. It's rejected the same way.
