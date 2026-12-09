@@ -108,6 +108,13 @@ Manual tests in the browser cover FR-01 to FR-04 (close, attempt to add, edit an
 
 ## 5. AI review
 *(Fill in after asking a second AI to review this plan: which AI, what it suggested, and what you changed.)*
-
 ## 6. Test results
-*(Added after implementation.)*
+
+| Requirement | How it was tested | Result |
+|---|---|---|
+| FR-01 Close a group | Manual: on /groups/final-demo, clicked **Close group** and confirmed → "Closed" banner and **Reopen group** button appeared; the + (create expense) button was hidden. | Pass |
+| FR-02 Reject new expenses | Unit: `assertGroupOpen` throws FORBIDDEN for a closed group. Manual: on the closed group, opened `/expenses/create` directly and submitted → toast "Could not save the expense – This group is closed. Reopen it to change expenses."; the list still had 3 expenses. | Pass |
+| FR-03 Reject edits and deletes | Manual: on the closed group, changed "Dinner" to "Dinner 2" and clicked Save → error toast, title unchanged; clicked Delete → error toast, expense still listed. | Pass |
+| FR-04 Reopen a group | Unit: `assertGroupOpen` passes for an open group. Manual: clicked **Reopen group** → banner disappeared, + button returned, and saving "Dinner 2" succeeded. | Pass |
+| FR-05 Validate setClosed input | Unit (`npm test -- src/lib/group-closed.test.ts`): valid input accepted; empty `groupId` and non-boolean `isClosed` rejected; `assertGroupOpen` throws NOT_FOUND for a missing group. | Pass |
+| NFR-01 Existing features still work | `npm test`: 44 suites, 522 tests passed (510 before the feature); `npm run check-types`: no errors; `npm run seed:demo` run twice with no errors or duplicates. | Pass |

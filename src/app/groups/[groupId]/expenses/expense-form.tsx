@@ -220,7 +220,8 @@ export function ExpenseForm({
           title: expense.title,
           expenseDate: expense.expenseDate ?? getTodayForDateInput(),
           amount: amountAsDecimal(expense.amount, groupCurrency),
-          originalCurrency: expense.originalCurrency ?? group.currencyCode,
+          originalCurrency:
+            expense.originalCurrency ?? group.currencyCode ?? '',
           originalAmount:
             expense.originalAmount != null
               ? formatAmountAsDecimal(
