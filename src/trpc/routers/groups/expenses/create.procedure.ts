@@ -1,4 +1,5 @@
-import { createExpense } from '@/lib/api'
+import { createExpense, getGroup } from '@/lib/api'
+import { assertGroupOpen } from '@/lib/group-closed'
 import { expenseFormSchema } from '@/lib/schemas'
 import { baseProcedure } from '@/trpc/init'
 import { z } from 'zod'
@@ -22,6 +23,9 @@ export const createGroupExpenseProcedure = baseProcedure
     async ({
       input: { groupId, expenseFormValues, participantId, expenseId },
     }) => {
+      const group = await getGroup(groupId)
+      assertGroupOpen(group)
+
       const expense = await createExpense(
         expenseFormValues,
         groupId,

@@ -16,6 +16,7 @@ datasource db {
 model Group {
   id           String        @id
   name         String
+  isClosed     Boolean       @default(false)
   information  String?       @db.Text
   currency     String        @default("$")
   currencyCode String?

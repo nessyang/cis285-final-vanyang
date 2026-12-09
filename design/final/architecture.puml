@@ -1,0 +1,140 @@
+@startuml
+title Existing Spliit Architecture
+
+actor "Browser (user)" as Browser
+
+package "Next.js pages and layouts\n[src/app]" as NextApp {
+  component "layout.tsx\n(root layout)" as RootLayout
+  component "page.tsx\n(home page)" as HomePage
+  component "groups/layout.tsx" as GroupsLayout
+  component "groups/page.tsx\n(groups page)" as GroupsPage
+  component "groups/create/page.tsx" as CreateGroupPage
+  component "groups/[groupId]/layout.tsx" as GroupLayout
+  component "groups/[groupId]/page.tsx" as GroupPage
+  component "groups/[groupId]/expenses/page.tsx" as ExpensesPage
+  component "groups/[groupId]/expenses/create/page.tsx" as CreateExpensePage
+  component "expenses/page.client.tsx" as ExpensesPageClient
+  component "groups/[groupId]/balances/page.tsx" as BalancesPage
+  component "groups/[groupId]/stats/page.tsx" as StatsPage
+  component "stats/page.client.tsx" as StatsPageClient
+  component "groups/[groupId]/activity/page.tsx" as ActivityPage
+  component "api/trpc/[trpc]/route.ts\n(tRPC HTTP handler)" as TRPCRoute
+}
+
+package "React components\n[src/components]" as ReactComponents {
+  component "group-form.tsx" as GroupForm
+  component "category-selector.tsx" as CategorySelector
+  component "expense-form-actions.tsx" as ExpenseFormActions
+  component "expense-documents-input.tsx" as ExpenseDocumentsInput
+  component "money.tsx" as Money
+  component "ui/button.tsx" as Button
+  component "ui/card.tsx" as Card
+  component "ui/form.tsx" as Form
+  }
+  package "Page-level components\n[src/app/groups]" as PageComponents {
+    component "expenses/expense-list.tsx" as ExpenseList
+    component "expenses/expense-form.tsx" as ExpenseForm
+    component "expenses/create-expense-form.tsx" as CreateExpenseForm
+    component "balances/balances-and-reimbursements.tsx" as BalancesList
+    component "stats/summary-stats.tsx" as SummaryStats
+    component "activity/activity-list.tsx" as ActivityList
+  }
+
+
+package "tRPC client/provider\n[src/trpc]" as TRPCClient {
+  component "client.tsx\nTRPCProvider" as TRPCProvider
+  component "query-client.ts" as QueryClient
+  component "init.ts" as TRPCInit
+}
+
+package "tRPC routers\n[src/trpc/routers]" as TRPCRouters {
+  component "_app.ts\nappRouter" as AppRouter
+  component "groups/index.ts\ngroupsRouter" as GroupsRouter
+  component "groups/expenses/index.ts\ngroupExpensesRouter" as ExpensesRouter
+  component "groups/stats/index.ts\ngroupStatsRouter" as StatsRouter
+  component "groups/activities/index.ts\nactivitiesRouter" as ActivitiesRouter
+  component "categories/index.ts\ncategoriesRouter" as CategoriesRouter
+  component "groups/balances/index.ts\ngroupBalancesRouter" as BalancesRouter
+}
+
+package "Shared logic\n[src/lib]" as SharedLogic {
+  component "schemas.ts\nZod schemas" as Schemas
+  component "api.ts\ndatabase functions" as Api
+  component "totals.ts" as Totals
+  component "balances.ts" as Balances
+  component "prisma.ts\nPrismaClient" as PrismaInstance
+  component "recurrence.ts" as Recurrence
+  component "shares.ts" as Shares
+}
+
+component "Prisma Client" as PrismaClient
+database "PostgreSQL database" as PostgreSQL
+
+Browser --> RootLayout : HTTP / navigation
+RootLayout --> TRPCProvider : renders
+RootLayout --> HomePage : renders
+RootLayout --> GroupsLayout : layout
+GroupsLayout --> GroupsPage : renders
+GroupsLayout --> CreateGroupPage : renders
+GroupsLayout --> GroupLayout : nested layout
+GroupLayout --> GroupPage : renders
+GroupLayout --> ExpensesPage : renders
+GroupLayout --> BalancesPage : renders
+GroupLayout --> StatsPage : renders
+GroupLayout --> ActivityPage : renders
+GroupLayout --> CreateExpensePage : renders
+ExpensesPageClient --> CreateExpensePage : link "Create expense"
+CreateExpensePage --> CreateExpenseForm : composes
+CreateExpenseForm --> ExpenseForm : renders form
+CreateExpenseForm --> TRPCProvider : groups.expenses.create mutation
+
+ExpensesPage --> ExpensesPageClient : page-level component
+StatsPage --> StatsPageClient : page-level component
+ExpensesPageClient --> ExpenseList : composes
+
+BalancesPage --> BalancesList : composes
+StatsPageClient --> SummaryStats : composes
+ActivityPage --> ActivityList : composes
+CreateGroupPage --> GroupForm : composes
+ExpenseForm --> CategorySelector : composes
+ExpenseForm --> ExpenseDocumentsInput : composes
+ExpenseForm --> ExpenseFormActions : composes
+ExpenseList --> Button : uses
+ExpenseList --> Card : uses
+ExpenseForm --> Form : uses
+
+RootLayout --> ReactComponents : uses shared components
+ExpensesPageClient --> TRPCProvider : tRPC hook
+BalancesPage --> TRPCProvider : tRPC hook
+StatsPageClient --> TRPCProvider : tRPC hook
+ActivityPage --> TRPCProvider : tRPC hook
+TRPCProvider --> QueryClient : React Query client
+TRPCProvider --> TRPCRoute : tRPC call over /api/trpc
+TRPCRoute --> AppRouter : dispatches
+
+AppRouter --> GroupsRouter : groups
+AppRouter --> CategoriesRouter : categories
+GroupsRouter --> ExpensesRouter : expenses
+GroupsRouter --> StatsRouter : stats
+GroupsRouter --> ActivitiesRouter : activities
+GroupsRouter --> BalancesRouter : balances
+
+ExpensesRouter --> Schemas : validates with zod
+GroupsRouter --> Schemas : validates with zod
+ExpensesRouter --> Api : calls database functions
+GroupsRouter --> Api : calls database functions
+CategoriesRouter --> Api : calls database functions
+ActivitiesRouter --> Api : calls database functions
+BalancesRouter --> Api : calls database functions
+BalancesRouter --> Balances : calculates balances
+StatsRouter --> Api : loads expense data
+StatsRouter --> Totals : calculates totals
+Api --> Recurrence : recurring dates
+Api --> Shares : expense shares
+Api --> PrismaInstance : Prisma query
+Schemas --> PrismaClient : browser-safe Prisma types
+PrismaInstance --> PrismaClient : uses
+TRPCInit --> PrismaClient : superjson Decimal
+PrismaClient --> PostgreSQL : SQL
+
+@enduml

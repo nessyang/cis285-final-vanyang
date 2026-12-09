@@ -1,7 +1,9 @@
 'use client'
 
+import { useToast } from '@/components/ui/use-toast'
 import { RuntimeFeatureFlags } from '@/lib/featureFlags'
 import { trpc } from '@/trpc/client'
+import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { ExpenseForm } from './expense-form'
 
@@ -33,6 +35,8 @@ export function EditExpenseForm({
 
   const utils = trpc.useUtils()
   const router = useRouter()
+  const { toast } = useToast()
+  const t = useTranslations('ExpenseForm.ServerErrorToast')
 
   if (!group || !categories || !expense) return null
 
@@ -42,22 +46,42 @@ export function EditExpenseForm({
       expense={expense}
       categories={categories}
       onSubmit={async (expenseFormValues, participantId) => {
-        await updateExpenseMutateAsync({
-          expenseId,
-          groupId,
-          expenseFormValues,
-          participantId,
-        })
+        try {
+          await updateExpenseMutateAsync({
+            expenseId,
+            groupId,
+            expenseFormValues,
+            participantId,
+          })
+        } catch (error) {
+          toast({
+            title: t('saveTitle'),
+            description:
+              error instanceof Error ? error.message : t('description'),
+            variant: 'destructive',
+          })
+          throw error
+        }
         utils.groups.expenses.invalidate()
         utils.groups.stats.invalidate()
         router.push(`/groups/${group.id}`)
       }}
       onDelete={async (participantId) => {
-        await deleteExpenseMutateAsync({
-          expenseId,
-          groupId,
-          participantId,
-        })
+        try {
+          await deleteExpenseMutateAsync({
+            expenseId,
+            groupId,
+            participantId,
+          })
+        } catch (error) {
+          toast({
+            title: t('deleteTitle'),
+            description:
+              error instanceof Error ? error.message : t('description'),
+            variant: 'destructive',
+          })
+          throw error
+        }
         utils.groups.expenses.invalidate()
         utils.groups.stats.invalidate()
         router.push(`/groups/${group.id}`)

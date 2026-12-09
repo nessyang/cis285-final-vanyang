@@ -181,6 +181,18 @@
       "description": "It may already have been restored, or its deletion date has passed. Reload the page to see its current state."
     }
   },
+  "GroupHeader": {
+    "close": "Close group",
+    "reopen": "Reopen group",
+    "confirmTitle": "Close this group?",
+    "confirmDescription": "Expenses can't be added, edited or deleted until the group is reopened.",
+    "confirm": "Close group",
+    "cancel": "Cancel",
+    "alertTitle": "Closed",
+    "alertDescription": "This group is closed. Expenses can't be added, edited or deleted.",
+    "errorTitle": "Could not change the group",
+    "errorDescription": "Something went wrong. Please try again."
+  },
   "ExpenseForm": {
     "Income": {
       "create": "Create income",
@@ -308,7 +320,12 @@
     "save": "Save",
     "saving": "Saving…",
     "cancel": "Cancel",
-    "reimbursement": "Reimbursement"
+    "reimbursement": "Reimbursement",
+    "ServerErrorToast": {
+      "saveTitle": "Could not save the expense",
+      "deleteTitle": "Could not delete the expense",
+      "description": "Something went wrong. Please try again."
+    }
   },
   "ExpenseDocumentsInput": {
     "TooBigToast": {

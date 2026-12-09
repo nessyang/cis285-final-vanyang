@@ -8,6 +8,7 @@ import { prisma } from '@/lib/prisma'
 import { randomId } from '@/lib/random'
 import { nextRecurringDate, usesAnchorDay } from '@/lib/recurrence'
 import { ExpenseFormValues, GroupFormValues } from '@/lib/schemas'
+import { TRPCError } from '@trpc/server'
 
 // Re-exported for backwards compatibility with existing server-side importers.
 export { randomId }
@@ -400,6 +401,18 @@ export async function getGroup(groupId: string) {
   return prisma.group.findUnique({
     where: { id: groupId },
     include: { participants: true },
+  })
+}
+
+export async function setGroupClosed(groupId: string, isClosed: boolean) {
+  const group = await getGroup(groupId)
+  if (!group) {
+    throw new TRPCError({ code: 'NOT_FOUND' })
+  }
+
+  return prisma.group.update({
+    where: { id: groupId },
+    data: { isClosed },
   })
 }
 

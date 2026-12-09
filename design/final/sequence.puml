@@ -1,0 +1,41 @@
+@startuml
+title F1 Close a group: close, then a rejected new expense
+autonumber
+
+actor User
+participant "Group header\n(group-header.tsx)" as UI
+participant "tRPC client\n(src/trpc/client.tsx)" as Client
+participant "groups.setClosed\n(set-closed.procedure.ts)" as SetClosed
+participant "groups.expenses.create\n(create.procedure.ts)" as Create
+participant "assertGroupOpen\n(src/lib/group-closed.ts)" as Guard
+participant "src/lib/api.ts" as Api
+database "PostgreSQL\n(via Prisma)" as DB
+
+== Close the group ==
+User -> UI : click "Close group" and confirm
+UI -> Client : groups.setClosed.mutate({ groupId, isClosed: true })
+Client -> SetClosed : POST /api/trpc
+SetClosed -> SetClosed : zod validates input
+SetClosed -> Api : setGroupClosed(groupId, true)
+Api -> DB : prisma.group.update({ isClosed: true })
+DB --> Api : updated group
+Api --> SetClosed : group
+SetClosed --> Client : { isClosed: true }
+Client --> UI : refresh groups.get
+UI --> User : show "Closed" banner and "Reopen group"
+
+== Try to add an expense while the group is closed ==
+User -> UI : submit the expense form
+UI -> Client : groups.expenses.create.mutate(...)
+Client -> Create : POST /api/trpc
+Create -> Create : zod validates input
+Create -> Api : getGroup(groupId)
+Api -> DB : prisma.group.findUnique
+DB --> Api : group (isClosed = true)
+Api --> Create : group
+Create -> Guard : assertGroupOpen(group)
+Guard --> Create : throws TRPCError FORBIDDEN
+Create --> Client : error "This group is closed"
+Client --> UI : onError
+UI --> User : show error; the expense is not saved
+@enduml

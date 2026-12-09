@@ -1,8 +1,10 @@
 'use client'
 
+import { useToast } from '@/components/ui/use-toast'
 import { RuntimeFeatureFlags } from '@/lib/featureFlags'
 import { randomId } from '@/lib/random'
 import { trpc } from '@/trpc/client'
+import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { ExpenseForm } from './expense-form'
@@ -31,6 +33,8 @@ export function CreateExpenseForm({
 
   const utils = trpc.useUtils()
   const router = useRouter()
+  const { toast } = useToast()
+  const t = useTranslations('ExpenseForm.ServerErrorToast')
 
   if (!group || !categories) return null
 
@@ -48,6 +52,12 @@ export function CreateExpenseForm({
             expenseId,
           })
         } catch (error) {
+          toast({
+            title: t('saveTitle'),
+            description:
+              error instanceof Error ? error.message : t('description'),
+            variant: 'destructive',
+          })
           // The server may have created the expense and only the response
           // been lost; retrying with the same id would then collide with it
           // rather than create anything.
